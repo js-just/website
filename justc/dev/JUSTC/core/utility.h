@@ -227,7 +227,16 @@ public:
     static bool isGitHubActions();
     static std::unordered_map<std::string, std::string> ParseHeaders(const std::string& headers);
     static std::string defaultHTTPAccept;
-    static void Warn(const std::string& warning);
+
+    static void Log(const std::string& message);
+    static void Warn(const std::string& message);
+    static void Error(const std::string& message);
+    static void Notice(const std::string& message);
+    static void Debug(const std::string& message);
+
+    static std::string value2console(const Value& value);
+    static std::string args2console(const std::vector<Value>& args);
+
     static std::string escapeJUSTCString(const std::string& str);
     static std::string stringifyValue(const Value& value);
     static bool checkNumber(const Value& val);
