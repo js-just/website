@@ -180,11 +180,18 @@ UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
 #define WINDOWID_PREFIX "__justc_window_"
 #endif
 
+#include "lang/json.hpp"
+#include "serializer/json.hpp"
+
+/* 
+ * 32-bit FNV-1a hash conforming to IETF RFC 9923
+ * https://www.rfc-editor.org/info/rfc9923/
+ */
 constexpr uint32_t hash_fnv1a(std::string_view str) {
-    uint32_t hash = 0x811c9dc5;
+    uint32_t hash = 0x811C9DC5u;
     for (char c : str) {
-        hash ^= static_cast<uint32_t>(c);
-        hash *= 0x01000193;
+        hash ^= static_cast<uint32_t>(static_cast<unsigned char>(c));
+        hash *= 0x01000193u;
     }
     return hash;
 }
@@ -982,7 +989,7 @@ Parser::Parser(
         }
     }
 
-    // built-in spaces / type methods
+    // built-in type methods
 
     typeMethods[DataType::JUSTC_OBJECT] = {
         {"toString", "String"_h},
@@ -1335,7 +1342,7 @@ Parser::Parser(
         {"toLink", "Link"_h},
     };
 
-    // built-in variables
+    // the standard library
 
     std::unordered_map<std::string, Value> justcProperties;
     justcProperties["version"] = Value::createString(JUSTC_VERSION);
@@ -4198,7 +4205,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
     std::string err_ = std::string("\"") + funcName + "\" is not a function. Call attempt at " + Utility::position(startPos, input);
     if (!isFunc) throw std::runtime_error(err_);
 
-    switch (hashed) {
+    switch (hashed) { // args can be empty
         case "TIME"_h: {
             long timestamp = getCurrentTime();
             return numberToValue(timestamp);
@@ -4230,7 +4237,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
             return numberToValue(args[0].toNumber());
         }
         case "JSON"_h: 
-        case "JSON.parse"_h: return functionJSON(args);
+        case "JSON.parse"_h: return functionJSON(args, startPos);
 
         case "HTTP.GET"_h: {
             if (runAsync) {
@@ -4652,7 +4659,7 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
         }
     } else inpnum = args[0].number_value;
     
-    try {
+    try { // args cannot be empty
         switch (hashed) {
             case "Binary::toText"_h: return Binary::ToText(args);
             case "Binary::fromText"_h: return Binary::FromText(args);
@@ -4830,7 +4837,11 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
 
             case "JUSTC.parse"_h: return functionJUSTC2(args[0].toString(), false, startPos);
             case "JUSTC.execute"_h: return functionJUSTC2(args[0].toString(), true, startPos);
-            case "JSON.parse"_h: return functionJSON(args);
+            case "JSON.parse"_h: return functionJSON(args, startPos);
+            case "JSON.stringify"_h: {
+                if (args.size() < 2) return stringToValue(JsonSerializer::valueToJson(args[0]));
+                else return stringToValue(JsonSerializer::valueToJson(Value::createJsonArray(args)));
+            }
 
             case "JavaScript"_h:
             case "JavaScript.execute"_h: {
@@ -7555,7 +7566,10 @@ Value Parser::functionECHO(const std::vector<Value>& args) {
     return Value();
 }
 
-Value Parser::functionJSON(const std::vector<Value>& args) { return Value(); }
+Value Parser::functionJSON(const std::vector<Value>& args, size_t startPos) {
+    if (args.empty()) throw std::runtime_error("Expected one argument at JSON.parse call at " + Utility::position(startPos, input));
+    return JUSTC_JSON::parse(args[0].toString());
+}
 
 Value Parser::functionHTTP(size_t startPos, const std::string& method, const std::vector<Value>& args) {
     if (args.empty()) {

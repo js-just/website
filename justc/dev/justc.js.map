@@ -24,6 +24,7 @@
 "https://justc.is-a.dev/dev/JUSTC/core/loader/justb.cpp",
 "https://justc.is-a.dev/dev/JUSTC/core/built-in/compression/compression.cpp",
 "https://justc.is-a.dev/dev/JUSTC/core/numtypes.cpp",
+"https://justc.is-a.dev/dev/JUSTC/core/lang/json.cpp",
 "https://justc.is-a.dev/dev/JUSTC/core/entry/native.cpp",
 "https://justc.is-a.dev/dev/JUSTC/core/lexer.h",
 "https://justc.is-a.dev/dev/JUSTC/core/parser.h",
@@ -69,4 +70,5 @@
 "https://justc.is-a.dev/dev/JUSTC/core/built-in/window/window.cpp",
 "https://justc.is-a.dev/dev/JUSTC/core/built-in/window/window.hpp",
 "https://justc.is-a.dev/dev/JUSTC/core/built-in/compression/compression.hpp",
-"https://justc.is-a.dev/dev/JUSTC/core/numtypes.h"],"mappings":""}
+"https://justc.is-a.dev/dev/JUSTC/core/numtypes.h",
+"https://justc.is-a.dev/dev/JUSTC/core/lang/json.hpp","https://justc.is-a.dev/license.txt"],"mappings":""}

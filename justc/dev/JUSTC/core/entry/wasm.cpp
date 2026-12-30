@@ -24,6 +24,65 @@ SOFTWARE.
 
 */
 
+#ifdef __EMSCRIPTEN__
+#define STR_HELPER(...) #__VA_ARGS__
+#define STR(...) STR_HELPER(__VA_ARGS__)
+#ifdef SECTION_JUSTC
+__asm__(
+    ".section .custom_section.justc,\"\",@\n"
+    ".ascii " SECTION_JUSTC "\n"
+);
+#endif
+#ifdef SECTION_WEBSITE
+__asm__(
+    ".section .custom_section.justc.website,\"\",@\n"
+    ".ascii " SECTION_WEBSITE "\n"
+);
+__asm__(
+    ".section .custom_section.website,\"\",@\n"
+    ".ascii " SECTION_WEBSITE "\n"
+);
+#endif
+#ifdef SECTION_LICENSE
+__asm__(
+    ".section .custom_section.justc.license,\"\",@\n"
+    ".ascii " SECTION_LICENSE "\n"
+);
+__asm__(
+    ".section .custom_section.license,\"\",@\n"
+    ".ascii " SECTION_LICENSE "\n"
+);
+#endif
+#ifdef SECTION_COPYRIGHT
+__asm__(
+    ".section .custom_section.justc.copyright,\"\",@\n"
+    ".ascii " SECTION_COPYRIGHT "\n"
+);
+__asm__(
+    ".section .custom_section.copyright,\"\",@\n"
+    ".ascii " SECTION_COPYRIGHT "\n"
+);
+#endif
+#ifdef SECTION_VERSION
+__asm__(
+    ".section .custom_section.justc.version,\"\",@\n"
+    ".ascii " SECTION_VERSION "\n"
+);
+#endif
+#ifdef SECTION_VERSION_SHORT
+__asm__(
+    ".section .custom_section.version,\"\",@\n"
+    ".ascii " SECTION_VERSION_SHORT "\n"
+);
+#endif
+#ifdef SECTION_SMURL
+__asm__(
+    ".section .custom_section.sourceMappingURL,\"\",@\n"
+    ".byte " STR(SECTION_SMURL) "\n"
+);
+#endif
+#endif
+
 #include <cstring>
 #include <cstdlib>
 #include <string>
@@ -710,6 +769,7 @@ int has_luau(const char* src, const char* loc, const char* ptc, const bool b, co
         #ifdef __JUSTC_WEB__
             if (b) {
                 if (std::string_view(ptc) != "https") env_error("Unsafe protocol.");
+                console_error(src);
                 console_error(loc);
                 if (d && std::string_view(loc) != "just.js.org") env_error("Compromised environment.");
             } else env_error("Expected browser environment" + std::string(n ? ", got Node.js environment." : "."));
