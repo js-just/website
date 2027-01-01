@@ -31,7 +31,7 @@ SOFTWARE.
 #include <algorithm>
 #include <string_view>
 
-inline constexpr std::array<std::string_view, 12731> banned_domains = {
+inline constexpr std::array<std::string_view, 12730> banned_domains = {
     "0-mail.com",
     "0-mailer.dynv6.net",
     "000-webmail.myhome-server.de",
@@ -5906,7 +5906,6 @@ inline constexpr std::array<std::string_view, 12731> banned_domains = {
     "junkmail.ga",
     "junkmail.gq",
     "just-email.com",
-    "just.js.org",
     "justdefinition.com",
     "justemail.ml",
     "juvanta.cfd",
