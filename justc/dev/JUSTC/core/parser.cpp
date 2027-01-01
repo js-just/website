@@ -182,7 +182,8 @@ UUIDv4::UUIDGenerator<std::mt19937_64> uuidGenerator;
 
 #include "lang/json.hpp"
 #include "serializer/json.hpp"
-#include "misc/domains.hpp"
+#include "list/domains.hpp"
+#include "url.hpp"
 
 /* 
  * 32-bit FNV-1a hash conforming to IETF RFC 9923
@@ -6174,6 +6175,38 @@ Value Parser::executeFunction(const builtinFunction& funcName_, const std::vecto
                 return Value::createNull();
             }
 
+            case "URL"_h: {
+                URL url(args[0].toString());
+                if (!url) throw std::runtime_error("Invalid URL");
+                std::unordered_map<std::string, Value> obj;
+                std::string hostname = url.hostname;
+                std::string href = url.href;
+
+                obj["href"] = Value::createString(href);
+                obj["origin"] = Value::createString(url.origin);
+                obj["protocol"] = Value::createString(url.protocol);
+                obj["username"] = Value::createString(url.username);
+                obj["password"] = Value::createString(url.password);
+                obj["hostname"] = Value::createString(hostname);
+                obj["port"] = Value::createString(url.port);
+                obj["pathname"] = Value::createString(url.pathname);
+                obj["search"] = Value::createString(url.search);
+                obj["hash"] = Value::createString(url.hash);
+
+                url.clear();
+            
+                obj["toString"] = createFunction([href](const std::vector<Value>& args) -> Value {
+                    return Value::createString(href);
+                }, "URL.toString");
+                obj["isSafe"] = createFunction([hostname](const std::vector<Value>& args) -> Value {
+                    return Value::createBoolean(!is_banned_domain(hostname));
+                }, "URL.isSafe");
+            
+                Value result = Value::createJsonObject(obj);
+                result.name = "URL";
+                return result;
+            }
+
             default: break;
         }
     } catch (const std::exception& e) {
@@ -7343,7 +7376,7 @@ Value Parser::applyCPPTypeDeclaration(const Value value, const std::string& cppt
                             result = doubleDot(parent, result);
                             break;
                         default:
-                            throw std::runtime_error("Constructor \"" + extend.isVariable ? extend.variable : extend.name + "\" returned a non-object value.");
+                            throw std::runtime_error("Constructor \"" + std::string(extend.isVariable ? extend.variable : extend.name) + "\" returned a non-object value.");
                     }
                     break;
                 }
@@ -10379,6 +10412,7 @@ void Parser::builtinClasses() {
         BIM["Window"] = builtinClass("Window");
         BIM["Promise"] = builtinClass("Promise");
         BIM["Error"] = builtinClass("Error");
+        BIM["URL"] = builtinClass("URL");
         setBIM(BIM);
         setBIC(true);
     } else {
@@ -10386,6 +10420,7 @@ void Parser::builtinClasses() {
         fromBIM(BIM, "Window");
         fromBIM(BIM, "Promise");
         fromBIM(BIM, "Error");
+        fromBIM(BIM, "URL");
     }
 }
 void Parser::fromBIM(const std::unordered_map<std::string, uint64_t>& BIM, const std::string& name) {
